@@ -99,6 +99,10 @@ function initFilters(list, years) {
     list.querySelectorAll(".year-label").forEach(label => {
       label.hidden = !list.querySelector(`.pub[data-year="${label.dataset.year}"]:not([hidden])`);
     });
+    list.style.gridTemplateRows = Array.from(list.children)
+      .filter(el => !el.hidden)
+      .map(el => el.classList.contains("year-label") ? "auto" : "1fr")
+      .join(" ");
     document.getElementById("pub-empty").hidden = shown > 0;
   }
 
@@ -116,6 +120,8 @@ function initFilters(list, years) {
     apply();
   }));
   typeButtons.forEach(b => b.setAttribute("aria-pressed", String(b.classList.contains("on"))));
+  apply();
+  return apply;
 }
 
 function validCitationCount(n) {
@@ -133,7 +139,7 @@ function writeCache(key, n) {
   try { localStorage.setItem(key, JSON.stringify({ n, t: Date.now() })); } catch (e) {}
 }
 
-async function updateCitations() {
+async function updateCitations(onCounts) {
   const showStats = counts => {
     const total = counts.reduce((a, b) => a + b, 0);
     const sorted = [...counts].sort((a, b) => b - a);
@@ -142,6 +148,7 @@ async function updateCitations() {
     set("stat-citations", total);
     set("stat-h", h);
     set("stat-papers", PUBLICATIONS.length);
+    onCounts(counts);
   };
   const pending = [];
   const counts = PUBLICATIONS.map((paper, index) => {
@@ -233,9 +240,37 @@ if (talkList && typeof TALKS !== "undefined") {
 const pubList = document.getElementById("pub-list");
 if (pubList) {
   renderPublications(pubList);
-  initFilters(pubList, PUBLICATIONS.map(p => p.year));
+  const applyFilters = initFilters(pubList, PUBLICATIONS.map(p => p.year));
+  const sortButtons = document.querySelectorAll(".sort-buttons button");
+  let order = "newest";
+  const newestFirst = Array.from(pubList.children);
+  const cards = Array.from(pubList.querySelectorAll("article"));
+  let citationCounts = PUBLICATIONS.map(p => p.citations ?? 0);
+
+  function applyOrder() {
+    // The source list is newest first, including within each publication year.
+    // Start from that order so citation ties also favour the newer paper.
+    const ordered = order === "citations"
+      ? cards.map((card, index) => ({ card, count: citationCounts[index] }))
+          .sort((a, b) => b.count - a.count).map(entry => entry.card)
+      : newestFirst;
+    if (ordered.length !== pubList.children.length ||
+        ordered.some((el, index) => el !== pubList.children[index])) {
+      pubList.replaceChildren(...ordered);
+    }
+    applyFilters();
+  }
+
+  sortButtons.forEach(button => button.addEventListener("click", () => {
+    order = button.value;
+    sortButtons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    applyOrder();
+  }));
   async function refreshCitations() {
-    await updateCitations();
+    await updateCitations(counts => {
+      citationCounts = counts;
+      if (order === "citations") applyOrder();
+    });
     setTimeout(refreshCitations, CACHE_HOURS * 3600e3);
   }
   refreshCitations();

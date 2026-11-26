@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
   </noscript>
-  <link rel="stylesheet" href="style.css?v=044e8c6ef6">
+  <link rel="stylesheet" href="style.css?v=696b6e1eac">
 </head>
 <body>
   <header class="site-header">
@@ -45,10 +45,16 @@
     </div>
     <p class="muted small">Citation counts update from <a class="citation-source" href="https://openalex.org/A5123029717">OpenAlex</a>.</p>
     <div class="pub-toolbar">
-      <label class="search">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input id="pub-search" type="search" placeholder="Search..." aria-label="Search publications">
-      </label>
+      <div class="search-sort">
+        <label class="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="pub-search" type="search" placeholder="Search..." aria-label="Search publications">
+        </label>
+        <div class="sort-buttons" role="group" aria-label="Sort publications">
+          <button type="button" value="newest" aria-pressed="true">Most recent</button>
+          <button type="button" value="citations" aria-pressed="false">Most cited</button>
+        </div>
+      </div>
       <div class="year-select">
         <span class="value" id="pub-year-label">All years</span>
         <span class="arrow">
@@ -72,6 +78,6 @@
   </footer>
 
   <script src="publications.js?v=b4ac7d73fd" defer></script>
-  <script src="main.js?v=78f58cec0b" defer></script>
+  <script src="main.js?v=f60303a4fd" defer></script>
 </body>
 </html>
