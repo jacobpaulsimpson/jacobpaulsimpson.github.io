@@ -8,18 +8,18 @@
   <meta name="author" content="Jacob Paul Simpson">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" href="photo.jpg" as="image" fetchpriority="high">
+  <link rel="preload" href="photo.webp" as="image" fetchpriority="high">
   
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
   </noscript>
-  <link rel="stylesheet" href="style.css?v=e458c6027c">
+  <link rel="stylesheet" href="style.css?v=044e8c6ef6">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="index.html">Jacob Paul Simpson</a>
+      <span class="brand">Jacob Paul Simpson</span>
       <nav>
         <a href="index.html" class="active">About</a>
         <a href="publications.html">Publications</a>
@@ -33,7 +33,7 @@
   <main class="wrap">
     <section class="hero">
       <div class="avatar" aria-hidden="true">
-        <img src="photo.jpg" alt="" width="400" height="400" fetchpriority="high" decoding="async" onerror="this.remove()">
+        <img src="photo.webp" alt="" width="400" height="400" fetchpriority="high" decoding="async" onerror="this.remove()">
         <span>JS</span>
       </div>
       <div>
@@ -43,7 +43,7 @@
         <p class="profile-email"><span class="profile-email-label">Email:</span> <span>jps538@student.bham.ac.uk</span></p>
         
         <div class="links icons">
-          <a href="https://inspirehep.net/authors/3199390" title="INSPIRE-HEP" aria-label="INSPIRE-HEP"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></a>
+          <a href="https://openalex.org/A5123029717" title="OpenAlex" aria-label="OpenAlex"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></a>
           <a href="https://orcid.org/0009-0008-3253-7159" title="ORCID: 0009-0008-3253-7159" aria-label="ORCID profile: 0009-0008-3253-7159" rel="me"><svg width="22" height="22" aria-hidden="true" viewBox="0 0 72 72" version="1.1"
     xmlns="http://www.w3.org/2000/svg"
     xmlns:xlink="http://www.w3.org/1999/xlink"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g transform="translate(-924.000000, -72.000000)" fill-rule="nonzero"><g><g transform="translate(924.000000, 72.000000)"><path d="M72,36 C72,55.884375 55.884375,72 36,72 C16.115625,72 0,55.884375 0,36 C0,16.115625 16.115625,0 36,0 C55.884375,0 72,16.115625 72,36 Z" fill="currentColor"></path><g transform="translate(18.868966, 12.910345)" fill="var(--bg)"><polygon points="5.03734929 39.1250878 0.695429861 39.1250878 0.695429861 9.14431787 5.03734929 9.14431787 5.03734929 22.6930505 5.03734929 39.1250878"></polygon><path d="M11.409257,9.14431787 L23.1380784,9.14431787 C34.303014,9.14431787 39.2088191,17.0664074 39.2088191,24.1486995 C39.2088191,31.846843 33.1470485,39.1530811 23.1944669,39.1530811 L11.409257,39.1530811 L11.409257,9.14431787 Z M15.7511765,35.2620194 L22.6587756,35.2620194 C32.49858,35.2620194 34.7541226,27.8438084 34.7541226,24.1486995 C34.7541226,18.1301509 30.8915059,13.0353795 22.4332213,13.0353795 L15.7511765,13.0353795 L15.7511765,35.2620194 Z"></path><path d="M5.71401206,2.90182329 C5.71401206,4.441452 4.44526937,5.72914146 2.86638958,5.72914146 C1.28750978,5.72914146 0.0187670918,4.441452 0.0187670918,2.90182329 C0.0187670918,1.33420133 1.28750978,0.0745051096 2.86638958,0.0745051096 C4.44526937,0.0745051096 5.71401206,1.36219458 5.71401206,2.90182329 Z"></path></g></g></g></g></g></svg></a>
@@ -68,6 +68,6 @@
     <span>&copy; <span class="year-now"></span> Jacob Paul Simpson</span>
   </footer>
 
-  <script src="main.js?v=3654d2473d" defer></script>
+  <script src="main.js?v=78f58cec0b" defer></script>
 </body>
 </html>

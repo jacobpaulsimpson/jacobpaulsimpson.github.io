@@ -10,4 +10,4 @@ This repository contains plain HTML, CSS and JavaScript, together with the publi
 - `style.css`: visual styling.
 - `files/`: public slides and poster.
 
-Citation counts are fetched from INSPIRE-HEP, with saved values as a fallback.
+Citation counts are fetched from OpenAlex, with saved values as a fallback.

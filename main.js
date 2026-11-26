@@ -1,10 +1,3 @@
-const STATUS_LABEL = {
-  "published": "Published",
-  "accepted": "Accepted",
-  "under-review": "Under review",
-  "preprint": "Preprint",
-  "in-preparation": "In preparation",
-};
 const LINK_ICON = {
   "IEEE Xplore": "ai ai-ieee",
   arXiv: "ai ai-arxiv",
@@ -15,6 +8,7 @@ const LINK_ICON = {
   Paper: "fa-solid fa-file-lines",
 };
 const CACHE_HOURS = 12;
+const TYPE_LABEL = { preprint: "Preprint", conference: "Conference", journal: "Journal" };
 const LOCATION_SEPARATOR = ' <span class="pub-separator" aria-hidden="true">|</span> ';
 
 function escapeHtml(s) {
@@ -36,12 +30,7 @@ function renderVenueImage(item) {
   const tone = ["dark", "photo"].includes(item.imageTone) ? ` pub-image--${item.imageTone}` : "";
   const year = item.imageYear ? `<span class="pub-image-year">${escapeHtml(String(item.imageYear))}</span>` : "";
   const alt = escapeHtml(item.imageAlt || item.venue || item.event || "Venue logo");
-  // The viewBox excludes only the original file's blank margins, keeping the artwork intact.
-  const artwork = item.imageViewBox
-    ? `<svg class="pub-logo" viewBox="${escapeHtml(item.imageViewBox)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${alt}">
-        <image href="${escapeHtml(item.image)}" width="${item.imageWidth}" height="${item.imageHeight}"></image>
-      </svg>`
-    : `<img class="pub-logo" src="${escapeHtml(item.image)}" alt="${alt}" loading="lazy" decoding="async">`;
+  const artwork = `<img class="pub-logo" src="${escapeHtml(item.image)}" alt="${alt}" loading="lazy" decoding="async">`;
   return `<div class="pub-image${tone}">
     <div class="pub-logo-lockup${year ? " pub-logo-lockup--year" : ""}">${artwork}${year}</div>
   </div>`;
@@ -75,8 +64,8 @@ function renderPublications(list) {
       ${renderVenueImage(p)}
       <div class="pub-content">
       <div class="pub-top">
-        <span class="badge ${p.status}">${STATUS_LABEL[p.status] || p.status}</span>
-        <span class="cites" id="cites-${i}" title="Citations (INSPIRE-HEP)">${citeLabel(p.citations ?? 0)}</span>
+        <span class="badge ${escapeHtml(p.type)}">${escapeHtml(TYPE_LABEL[p.type] || p.type)}</span>
+        ${p.openalex ? `<span class="cites" id="cites-${i}">${citeLabel(p.citations ?? 0)}</span>` : ""}
       </div>
       <h3 class="pub-title">${escapeHtml(p.title)}</h3>
       <p class="pub-authors">${renderAuthors(p.authors)}</p>
@@ -136,9 +125,7 @@ function validCitationCount(n) {
 function readCache(key) {
   try {
     const v = JSON.parse(localStorage.getItem(key));
-    const age = v && Date.now() - v.t;
-    if (v && validCitationCount(v.n) && Number.isFinite(v.t)
-        && age >= 0 && age < CACHE_HOURS * 3600e3) return v.n;
+    if (v && validCitationCount(v.n) && Number.isFinite(v.t)) return v;
   } catch (e) {}
   return null;
 }
@@ -156,37 +143,49 @@ async function updateCitations() {
     set("stat-h", h);
     set("stat-papers", PUBLICATIONS.length);
   };
-  // Known counts are available immediately, including when the network is offline.
-  showStats(PUBLICATIONS.map(p => validCitationCount(p.citations) ? p.citations : 0));
-  const counts = await Promise.all(PUBLICATIONS.map(async (p, i) => {
-    let n = validCitationCount(p.citations) ? p.citations : 0;
-    if (p.arxiv) {
-      const key = `inspire:${p.arxiv}`;
-      const cached = readCache(key);
-      if (cached !== null) {
-        n = cached;
-      } else {
-        try {
-          const r = await fetch(`https://inspirehep.net/api/arxiv/${p.arxiv}?fields=citation_count`, {
-            signal: AbortSignal.timeout(5000),
-          });
-          if (r.ok) {
-            const data = await r.json();
-            const c = data?.metadata?.citation_count;
-            if (validCitationCount(c)) {
-              n = c;
-              writeCache(key, n);
-            }
-          }
-        } catch (e) { /* offline or rate-limited: keep fallback */ }
-      }
+  const pending = [];
+  const counts = PUBLICATIONS.map((paper, index) => {
+    const cached = paper.openalex && readCache(`openalex:${paper.openalex}`);
+    const age = cached ? Date.now() - cached.t : Infinity;
+    if (paper.openalex && (age < 0 || age >= CACHE_HOURS * 3600e3)) {
+      pending.push({ id: paper.openalex, index });
     }
-    const badge = document.getElementById(`cites-${i}`);
-    badge.innerHTML = citeLabel(n);
-    badge.title = "INSPIRE-HEP citations; saved counts are shown when live data is unavailable";
-    return n;
-  }));
+    return cached?.n ?? paper.citations ?? 0;
+  });
+
+  function displayCount(index) {
+    const badge = document.getElementById(`cites-${index}`);
+    if (badge) badge.innerHTML = citeLabel(counts[index]);
+  }
+  counts.forEach((_, index) => displayCount(index));
   showStats(counts);
+
+  // OpenAlex accepts several work IDs in one filter. Render saved counts first.
+  for (let start = 0; start < pending.length; start += 50) {
+    const batch = pending.slice(start, start + 50);
+    const params = new URLSearchParams({
+      filter: "openalex:" + batch.map(work => work.id).join("|"),
+      select: "id,cited_by_count",
+      per_page: String(batch.length),
+    });
+    try {
+      const response = await fetch(`https://api.openalex.org/works?${params}`, {
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) continue;
+      const { results } = await response.json();
+      for (const { id, index } of batch) {
+        const count = results.find(work => work.id === `https://openalex.org/${id}`)?.cited_by_count;
+        if (!validCitationCount(count)) continue;
+        counts[index] = count;
+        writeCache(`openalex:${id}`, count);
+        displayCount(index);
+      }
+      showStats(counts);
+    } catch {
+      // Offline or rate-limited: retain the last known counts.
+    }
+  }
 }
 
 document.querySelectorAll(".year-now").forEach(el => (el.textContent = new Date().getFullYear()));
@@ -235,7 +234,11 @@ const pubList = document.getElementById("pub-list");
 if (pubList) {
   renderPublications(pubList);
   initFilters(pubList, PUBLICATIONS.map(p => p.year));
-  updateCitations();
+  async function refreshCitations() {
+    await updateCitations();
+    setTimeout(refreshCitations, CACHE_HOURS * 3600e3);
+  }
+  refreshCitations();
 }
 
 // Hide contact links that still have a placeholder URL (kept visible on localhost for previewing).
