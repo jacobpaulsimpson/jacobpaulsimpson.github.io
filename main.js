@@ -7,7 +7,7 @@ const LINK_ICON = {
   Code: "fa-brands fa-github",
   Paper: "fa-solid fa-file-lines",
 };
-const CACHE_HOURS = 12;
+const AUTO_REFRESH_HOURS = 12;
 const TYPE_LABEL = { preprint: "Preprint", conference: "Conference", journal: "Journal" };
 const LOCATION_SEPARATOR = ' <span class="pub-separator" aria-hidden="true">|</span> ';
 
@@ -153,8 +153,8 @@ async function updateCitations(onCounts) {
   const pending = [];
   const counts = PUBLICATIONS.map((paper, index) => {
     const cached = paper.openalex && readCache(`openalex:${paper.openalex}`);
-    const age = cached ? Date.now() - cached.t : Infinity;
-    if (paper.openalex && (age < 0 || age >= CACHE_HOURS * 3600e3)) {
+    // Saved counts are a fallback, never a reason to skip a fresh lookup.
+    if (paper.openalex) {
       pending.push({ id: paper.openalex, index });
     }
     return cached?.n ?? paper.citations ?? 0;
@@ -177,6 +177,7 @@ async function updateCitations(onCounts) {
     });
     try {
       const response = await fetch(`https://api.openalex.org/works?${params}`, {
+        cache: "no-store",
         signal: AbortSignal.timeout(5000),
       });
       if (!response.ok) continue;
@@ -271,7 +272,7 @@ if (pubList) {
       citationCounts = counts;
       if (order === "citations") applyOrder();
     });
-    setTimeout(refreshCitations, CACHE_HOURS * 3600e3);
+    setTimeout(refreshCitations, AUTO_REFRESH_HOURS * 3600e3);
   }
   refreshCitations();
 }
